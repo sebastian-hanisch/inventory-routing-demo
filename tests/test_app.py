@@ -524,9 +524,9 @@ def test_rules_tab_lists_the_three_rules_of_the_live_instance():
 def test_expander_texts_state_the_limits_and_the_findings():
     at = fresh()
     how = next(m.value for m in at.markdown if m.value.strip().startswith("**Instanz.**"))
-    for needle in ("Gamma-verteilt", "derselbe", "Wagenkapazität Q", "Strafe je Einheit, kein Rückstau", "Zielgröße", "17,0 / 17,0 / 17,1 %", "Savings (Clarke-Wright) und 2-opt", "H = 0 ist R", "immer alle drei Regeln",
+    for needle in ("Gamma-verteilt", "derselbe", "Wagenkapazität Q", "Strafe je Einheit, kein Backlogging", "Zielgröße", "17,0 / 17,0 / 17,1 %", "Savings (Clarke-Wright) und 2-opt", "H = 0 ist R", "immer alle drei Regeln",
                    "Warum der Gewinn aus volleren Wagen kommt", "99,7 statt 132,8 Touren", "Grenzen dieses Modells", "erfunden, nicht kalibriert", "Stark stilisiert", "Seeds 0 bis 59", "200 bis 299",
-                   "0,12 %", "Keine Garantie auf weniger Fehlmengen", "22,5 %", "Nicht Teil dieser Demo", "Mengenwahl", "Zeitfenster", "mehrere Depots", "Korrelation im Verbrauch", "Rückstau",
+                   "0,12 %", "Keine Garantie auf weniger Fehlmengen", "22,5 %", "Nicht Teil dieser Demo", "Mengenwahl", "Zeitfenster", "mehrere Depots", "Korrelation im Verbrauch", "Backlogging",
                    "ein Optimum für die stochastische Basis", "Bündeln lohnt", "Bündeln bringt hier wenig", "teurer als reaktiv", "nächstliegende gemessene Zelle"):
         assert needle in how, needle
     math = next(m.value for m in at.markdown if m.value.strip().startswith("**Zustand und Dynamik.**"))

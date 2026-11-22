@@ -14,7 +14,7 @@ und `vrp-nachbarschaften-demo`; neu ist die **Bestandsschicht über die Tage**. 
 
 Im Portfolio kannte keine Demo Verbrauchsraten, Tankstände beim Kunden oder Nachschubtouren; das Kernmodell ist neu. Es ist **keine fünfte „starr gegen reaktiv“-Demo**: beide Regeln sind reine Online-Regeln auf demselben beobachteten Zustand, es gibt keinen starren Plan,
 der von einer Störung getroffen wird, und die Unsicherheit ändert fast nichts (Befund 3). Es ist aber das **zweite Exemplar der Frage „wie weit vorausschauen“** (nach der Leercontainer-Repositionierung in `leercontainer-demo`), diesmal gekoppelt an eine Tour: die
-Vorschau wirkt nur über den Einfügepreis der Tour, und sie kippt bei zu großzügiger Mitnahme ins Negative. Der eigene Aufhänger sind deshalb nicht „proaktiv ist besser“, sondern **der Kapazitätshebel, die Gegenprobe „früher liefern gegen bündeln“, die Kipp-Zone der Mitnahmeschwelle
+Vorschau wirkt nur über die Einfügekosten in die Tour, und sie kippt bei zu großzügiger Mitnahme ins Negative. Der eigene Aufhänger sind deshalb nicht „proaktiv ist besser“, sondern **der Kapazitätshebel, die Gegenprobe „früher liefern gegen bündeln“, die Kipp-Zone der Mitnahmeschwelle
 und die Lücke zum Optimum**.
 
 **Ehrlich zur Erwartbarkeit:** das Grundergebnis „Bündeln spart etwa ein Sechstel“ steht ähnlich in der Literatur (Bündelungsvorteile von Inventory Routing gegenüber getrennter Planung in der Größenordnung 10–30 %). Es ist hier eine eigene Messung an einem eigenen, einfachen
@@ -81,7 +81,7 @@ Alle Zahlen stammen aus `data/irp_results.json` (200 Instanzen je Zelle) und wer
 
 ## Ehrliche Grenzen
 
-- **Stark stilisiert:** ein Depot, Euklid-Distanz, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge ohne Rückstau, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen.
+- **Stark stilisiert:** ein Depot, Euklid-Distanz, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen.
   **Parameter erfunden, nicht kalibriert:** Gebiet, Raten, Tankgrößen, Wagengröße, Strafe; die Gewinne in Prozent gelten für dieses Modell. Der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
 - **Die Regel P(H; γ) ist einfach und selbst gewählt**; die beste Gitterzelle liegt oft am Rand (H = 8 bis 12, γ = 0,1 bis 0,25), ein größeres Gitter könnte mehr bringen. Der Standardwert wurde nach einer Erkundung gewählt (siehe AP 0 (b)); die Kreuzvalidierung der „besten Zelle“ trennt Auswahl und Bewertung,
   bleibt aber an dieser Instanzfamilie orientiert.
@@ -128,7 +128,7 @@ Alle Zahlen stammen aus `data/irp_results.json` (200 Instanzen je Zelle) und wer
 ## Bewusst nicht umgesetzt
 
 - **Mengenwahl je Besuch** (ein Standardelement vieler IRP-Regeln; hier füllt jeder Besuch den Tank voll), **Zeitfenster und Fahrerregeln** (siehe `fernverkehr-demo`), **mehrere Depots und Fahrzeugtypen**.
-- **Korrelation im Verbrauch, Wochenmuster, Rückstau** statt verlorener Fehlmenge, Lieferzeit größer als null.
+- **Korrelation im Verbrauch, Wochenmuster, Backlogging** statt verlorener Fehlmenge, Lieferzeit größer als null.
 - **Ein Optimum für die stochastische Basis** und eine Kalibrierung an echten Tankdaten.
 - Ein größeres Regelgitter oder eine gelernte Mitnahmeregel.
 

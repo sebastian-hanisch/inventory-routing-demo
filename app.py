@@ -106,7 +106,7 @@ with st.sidebar:
     sigma = st.select_slider("Verbrauchsschwankung", options=list(C.SIGMA_OPTIONS), key="sigma_slider", format_func=F.fmt_level,
                              help="Variationskoeffizient des Tagesverbrauchs (Gamma-verteilt). 0 = deterministisch: zeigt, dass der Gewinn kein Sicherheitseffekt ist.")
     penalty = st.select_slider("Fehlmengenstrafe", options=list(C.PENALTY_OPTIONS), key="penalty_slider", format_func=lambda v: f"{v} je Einheit",
-                               help="Strafe je verlorener Einheit Fehlmenge, in Fahrstrecken-Einheiten (Fehlmenge geht verloren, kein Rückstau).")
+                               help="Strafe je verlorener Einheit Fehlmenge, in Fahrstrecken-Einheiten (Fehlmenge geht verloren, kein Backlogging).")
     st.markdown("**Die Regel**")
     horizon = st.select_slider("Vorschau H", options=list(C.HORIZON_OPTIONS), key="horizon_slider", format_func=lambda v: f"{v} Tage",
                                help="Bündeln: bis zu welcher Restreichweite (in Tagen über der Meldegrenze) Kunden auf der Tour mitgenommen werden dürfen.")
@@ -362,7 +362,7 @@ with st.expander("Wie funktioniert diese Demo?"):
 **Instanz.** {C.BASE_CFG['N']} Kunden gleichverteilt in 100 × 100, das Depot in der Mitte, Euklid-Distanz, Kosten = Strecke. Verbrauchsrate μ je Tag zwischen 6 und 14, Tank C = μ · (8 bis 14 Tage), Anfangsbestand
 25 bis 100 % des Tanks. Der Tagesverbrauch ist Gamma-verteilt mit Mittel μ und Variationskoeffizient σ (σ = 0: deterministisch), für alle Regeln **derselbe** Strom. **Flotte und Lieferung:** Wagenkapazität Q, bis zu
 F Touren je Tag, Lieferung am selben Morgen, der Tank wird bis zur Obergrenze gefüllt (Menge = min(C − Bestand; Q)), jeder Kunde höchstens einmal je Tag; reichen die Touren nicht, wird der am wenigsten dringende Kunde
-zurückgestellt. Fehlmenge geht verloren (Strafe je Einheit, kein Rückstau).
+zurückgestellt. Fehlmenge geht verloren (Strafe je Einheit, kein Backlogging).
 
 **Zielgröße.** J = Fahrstrecke + Strafe · Fehlmenge − τ · (Endbestand − Anfangsbestand) über 120 Tage; τ = Fahrkosten je gelieferter Einheit der reaktiven Regel (bewertet den Restbestand, damit Vollfüllen am Ende nicht bevorzugt wird).
 Der Gewinn ist in % der reaktiven Kosten angegeben. In der Messreihe ändert sich der Basisgewinn bei τ = 0 und 2 · τ kaum (17,0 / 17,0 / 17,1 %); in der Live-Instanz ist τ der Satz der reaktiven Regel auf dieser Instanz.
@@ -380,12 +380,12 @@ jeder Besuch ist kleiner als eine Wagenladung, und wer mitgenommen wird, spart e
 
 **Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt):
 
-- **Stark stilisiert** – ein Depot, Euklid, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge ohne Rückstau, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen. Parameter **erfunden, nicht kalibriert**; der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
+- **Stark stilisiert** – ein Depot, Euklid, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen. Parameter **erfunden, nicht kalibriert**; der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
 - **Die Regel ist einfach und selbst gewählt.** Der Standardwert P(3; 0,5) wurde nach einer Erkundung auf den Seeds 0 bis 59 gewählt, die im Sweep enthalten sind (die „beste Zelle“ ist kreuzvalidiert); auf den frischen Seeds 200 bis 299 bestätigt sich der Basisgewinn (siehe README). Das größere Gitter könnte mehr bringen.
 - **Die Tourgüte** von Savings + 2-opt ist nur bis 6 Kunden gegen das exakte Optimum geprüft (mittlere Lücke 0,12 %); die Vergleiche zwischen den Regeln nutzen dieselben Bausteine, absolute Kosten sind nicht überzubewerten.
 - **Das Optimum** gibt es nur für die Kleininstanz (7 Kunden, 6 Tage, eine Tour je Tag, deterministisch), nicht für die stochastische Basis; die Lücke der Regel zum Optimum (12 bis 13 %) muss bei größeren Instanzen nicht gleich sein.
 - **Keine Garantie auf weniger Fehlmengen:** Bündeln senkt sie im Mittel, aber in {F.fmt_num(100 * _BASE['short_cmp']['more'], 1)} % der Basis-Instanzen ist sie höher.
-- **Nicht Teil dieser Demo** – Mengenwahl je Besuch, Zeitfenster und Fahrerregeln, mehrere Depots und Fahrzeugtypen, Korrelation im Verbrauch und Wochenmuster, Rückstau statt verlorener Fehlmenge, Lieferzeit größer als null, ein Optimum für die stochastische Basis, Kalibrierung an echten Tankdaten.
+- **Nicht Teil dieser Demo** – Mengenwahl je Besuch, Zeitfenster und Fahrerregeln, mehrere Depots und Fahrzeugtypen, Korrelation im Verbrauch und Wochenmuster, Backlogging statt verlorener Fehlmenge, Lieferzeit größer als null, ein Optimum für die stochastische Basis, Kalibrierung an echten Tankdaten.
         """
     )
 
