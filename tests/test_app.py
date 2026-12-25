@@ -95,7 +95,7 @@ def test_skeleton_and_footer():
     presets = [b.label for b in at.button if b.label in C.PRESETS]
     assert presets == list(C.PRESETS) == ["Standard", "Wagen fast voll", "Großer Wagen", "Zu großzügig", "Knappe Flotte"] and all(len(n) <= 32 for n in presets)
     assert [s.label for s in at.sidebar.select_slider] == ["Kunden", "Wagenkapazität", "Touren je Tag", "Verbrauchsschwankung", "Fehlmengenstrafe", "Vorschau H", "Mitnahmeschwelle γ", "Früher liefern (Tage)"]
-    assert [n.label for n in at.sidebar.number_input] == ["Seed"] and not at.sidebar.slider
+    assert [n.label for n in at.sidebar.number_input] == ["Zufalls-Seed"] and not at.sidebar.slider
     assert [b.label for b in at.sidebar.button] == ["🎲 Neue Instanz"]                       # letztes Sidebar-Element
     assert [type(e).__name__ for e in at.sidebar.children.values()][-1] == "Button"
     assert [t.label for t in at.tabs][-4:] == ["🗺️ Tagesansicht", "📊 Regeln", "🎯 Exaktes Optimum", "📈 Messreihe"] and [t.label for t in at.tabs][:2] == ["Halteliste Reaktiv", "Halteliste Bündeln P(3; 0,5)"]

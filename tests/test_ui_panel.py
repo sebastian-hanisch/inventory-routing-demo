@@ -113,10 +113,10 @@ def test_message_appends_the_assignment_note(live):
 
 def test_comparison_table_puts_the_instance_next_to_the_measurement(live):
     df = UI.comparison_table(live, BASE)
-    assert list(df.columns) == ["Kennzahl", "Diese Instanz (Seed 0, 1 Instanz)", "Messreihe (200 Instanzen)"] and len(df) == 3
+    assert list(df.columns) == ["Kennzahl", "Diese Instanz (Zufalls-Seed 0, 1 Instanz)", "Messreihe (200 Instanzen)"] and len(df) == 3
     assert df.iloc[0]["Kennzahl"] == "Gewinn Bündeln P(3; 0,5) (%)" and df.iloc[1]["Kennzahl"] == "Median [Q1; Q3] der Einzelgewinne Bündeln P(3; 0,5) (%)" and df.iloc[0]["Messreihe (200 Instanzen)"] == "+17,0 ± 0,3"
-    assert df.iloc[0]["Diese Instanz (Seed 0, 1 Instanz)"] == f"{live['rules']['P']['gain']:+.1f}".replace(".", ",")
-    assert df.iloc[1]["Diese Instanz (Seed 0, 1 Instanz)"] == "eine Instanz" and df.iloc[1]["Messreihe (200 Instanzen)"] == "+16,9 [+15,1; +18,7]"
+    assert df.iloc[0]["Diese Instanz (Zufalls-Seed 0, 1 Instanz)"] == f"{live['rules']['P']['gain']:+.1f}".replace(".", ",")
+    assert df.iloc[1]["Diese Instanz (Zufalls-Seed 0, 1 Instanz)"] == "eine Instanz" and df.iloc[1]["Messreihe (200 Instanzen)"] == "+16,9 [+15,1; +18,7]"
     assert df.iloc[2]["Messreihe (200 Instanzen)"] == "-16,3 ± 0,2" and df.iloc[2]["Kennzahl"] == "Gewinn Früher liefern E(2) (%)"
 
 
@@ -195,7 +195,7 @@ def test_oracle_frames_summarise_both_wagons_and_list_the_instances():
     assert df.iloc[0]["Lücke Reaktiv (%)"] == "28,7 ± 2,1" and df.iloc[1]["Lücke Bündeln P(3; 0,5) (%)"] == "11,5 ± 1,4" and list(df["P(3; 0,5) schließt Anteil der reaktiven Lücke"]) == ["48 %", "61 %"]
     assert df.iloc[0]["Touren in 6 Tagen: Optimum / R / P(3; 0,5)"] == "3,03 / 4,67 / 3,70" and df.iloc[1]["Touren in 6 Tagen: Optimum / R / P(3; 0,5)"] == "2,53 / 4,67 / 3,37"
     inst = UI.oracle_instances_frame(DATA, 150)
-    assert len(inst) == 30 and list(inst["Seed"]) == list(range(30)) and set(inst["Status"]) == {"OPTIMAL"} and inst.iloc[0]["Optimum"] == "516,4"
+    assert len(inst) == 30 and list(inst["Zufalls-Seed"]) == list(range(30)) and set(inst["Status"]) == {"OPTIMAL"} and inst.iloc[0]["Optimum"] == "516,4"
     assert float(inst.iloc[0]["Lücke reaktiv (%)"].replace(",", ".")) == pytest.approx(100 * (710.0 - 516.4) / 516.4, abs=0.06)
 
 

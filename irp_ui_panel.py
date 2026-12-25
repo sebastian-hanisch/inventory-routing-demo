@@ -108,7 +108,7 @@ def comparison_table(live, cell):
     H, g, L = int(live["H"]), live["gamma"], int(live["early"])
     x = live_numbers(live)
     pm, em = R.p_gain(cell, H, g), R.e_gain(cell, L)
-    col_live = f"Diese Instanz (Seed {live['seed']}, 1 Instanz)"
+    col_live = f"Diese Instanz (Zufalls-Seed {live['seed']}, 1 Instanz)"
     col_ms = f"Messreihe ({C.MEASURED_N} Instanzen)"
     rows = [
         (f"Gewinn {rule_label('P', H, g, L)} (%)", F.fmt_num(x["P"]["gain"], 1, True), F.fmt_band(pm["mean"], pm["se"])),
@@ -251,7 +251,7 @@ def oracle_instances_frame(data, wagon):
     rows = []
     for r in R.oracle_rows(data, wagon):
         jo = r["J_oracle"]
-        rows.append({"Seed": r["seed"], "Optimum": F.fmt_num(jo), "reaktiv": F.fmt_num(r["R"]), "P(3; 0,5)": F.fmt_num(r["P_H3_g0.50"]), "P(8; 0,25)": F.fmt_num(r["P_H8_g0.25"]),
+        rows.append({"Zufalls-Seed": r["seed"], "Optimum": F.fmt_num(jo), "reaktiv": F.fmt_num(r["R"]), "P(3; 0,5)": F.fmt_num(r["P_H3_g0.50"]), "P(8; 0,25)": F.fmt_num(r["P_H8_g0.25"]),
                      "Lücke reaktiv (%)": F.fmt_num(100 * (r["R"] - jo) / jo), "Lücke P(3; 0,5) (%)": F.fmt_num(100 * (r["P_H3_g0.50"] - jo) / jo),
                      "Touren Optimum / R / P": f"{r['oracle_routes']} / {r['R_routes']} / {r['P_H3_g0.50_routes']}", "Status": r["status"]})
     return pd.DataFrame(rows)

@@ -17,8 +17,8 @@ der von einer Störung getroffen wird, und die Unsicherheit ändert fast nichts 
 Vorschau wirkt nur über die Einfügekosten in die Tour, und sie kippt bei zu großzügiger Mitnahme ins Negative. Der eigene Aufhänger sind deshalb nicht „proaktiv ist besser“, sondern **der Kapazitätshebel, die Gegenprobe „früher liefern gegen bündeln“, die Kipp-Zone der Mitnahmeschwelle
 und die Lücke zum Optimum**.
 
-**Ehrlich zur Erwartbarkeit:** das Grundergebnis „Bündeln spart etwa ein Sechstel“ steht ähnlich in der Literatur (Bündelungsvorteile von Inventory Routing gegenüber getrennter Planung in der Größenordnung 10–30 %). Es ist hier eine eigene Messung an einem eigenen, einfachen
-Modell, keine Übernahme und keine Neuentdeckung; belastbar machen den Fund die Zusatzbefunde 2, 3, 5 und 7.
+**Ehrlich zur Erwartbarkeit:** dass gemeinsame Planung von Bestand und Touren Kosten sparen kann, ist der Gegenstand der Literatur zum Inventory Routing und keine Neuentdeckung. Die Zahl „etwa ein Sechstel“ ist eine eigene Messung an einem eigenen, einfachen
+Modell, keine Übernahme aus der Literatur; belastbar machen den Fund die Zusatzbefunde 2, 3, 5 und 7.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
@@ -48,7 +48,7 @@ Fachmodell und Annahmen (Erläuterung im Expander „Wie funktioniert diese Demo
 
 - **Instanz (Basis).** 20 Kunden gleichverteilt in 100 × 100, Depot in der Mitte, Euklid-Distanz, Kosten = Strecke; Verbrauchsrate μ je Tag zwischen 6 und 14, Tank C = μ · (8 bis 14 Tage), Anfangsbestand 25 bis 100 % des Tanks; Tagesverbrauch Gamma-verteilt mit Mittel μ und
   Variationskoeffizient σ (Basis 0,3; σ = 0 deterministisch), für alle Regeln **derselbe** Strom.
-- **Flotte und Lieferung.** Wagenkapazität Q = 300, bis zu F = 6 Touren je Tag, Lieferung am selben Morgen, der Tank wird bis zur Obergrenze gefüllt (Menge = min(C − Bestand; Q)), jeder Kunde höchstens einmal je Tag; reichen die Touren nicht, wird der am wenigsten dringende Kunde zurückgestellt.
+- **Flotte und Lieferung.** Wagenkapazität Q = 300, bis zu F = 6 Touren je Tag, Lieferung am selben Morgen, der Tank wird bis zur Obergrenze gefüllt, soweit der Wagen reicht (Menge = min(C − Bestand; Q); bei Wagen 100 und 150 passt ein großer Tank nicht immer in eine Lieferung), jeder Kunde höchstens einmal je Tag; reichen die Touren nicht, wird der am wenigsten dringende Kunde zurückgestellt.
 - **Zielgröße.** J = Fahrstrecke + Strafe · Fehlmenge − τ · (Endbestand − Anfangsbestand) über 120 Tage; die Fehlmenge geht verloren (Strafe 5 je Einheit); τ bewertet den Restbestand, damit Vollfüllen am Ende nicht bevorzugt wird. Gewinn in % der mittleren reaktiven Kosten.
 - **R – reaktiv:** fällig ist ein Kunde, wenn sein Bestand unter μ · (1 + κσ) fällt (κ = 1); nur Fällige kommen auf die Tour (Savings + 2-opt).
 - **P(H; γ) – bündeln:** wie R, dazu werden Kunden mit Restreichweite bis 1 + κσ + H Tage **auf den vorhandenen Touren** mitgenommen, wenn die billigste Einfügung höchstens γ · (Hin- und Rückfahrt Depot–Kunde) kostet und die Kapazität reicht; gibt es keine fällige Tour, wird nichts mitgenommen. H = 0 ist R (getestet).
@@ -81,7 +81,7 @@ Alle Zahlen stammen aus `data/irp_results.json` (200 Instanzen je Zelle) und wer
 
 ## Ehrliche Grenzen
 
-- **Stark stilisiert:** ein Depot, Euklid-Distanz, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen.
+- **Stark stilisiert:** ein Depot, Euklid-Distanz, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank, soweit der Wagen reicht (keine Mengenwahl), bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen.
   **Parameter erfunden, nicht kalibriert:** Gebiet, Raten, Tankgrößen, Wagengröße, Strafe; die Gewinne in Prozent gelten für dieses Modell. Der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
 - **Die Regel P(H; γ) ist einfach und selbst gewählt**; die beste Gitterzelle liegt oft am Rand (H = 8 bis 12, γ = 0,1 bis 0,25), ein größeres Gitter könnte mehr bringen. Der Standardwert wurde nach einer Erkundung gewählt (siehe AP 0 (b)); die Kreuzvalidierung der „besten Zelle“ trennt Auswahl und Bewertung,
   bleibt aber an dieser Instanzfamilie orientiert.
@@ -127,7 +127,7 @@ Alle Zahlen stammen aus `data/irp_results.json` (200 Instanzen je Zelle) und wer
 
 ## Bewusst nicht umgesetzt
 
-- **Mengenwahl je Besuch** (ein Standardelement vieler IRP-Regeln; hier füllt jeder Besuch den Tank voll), **Zeitfenster und Fahrerregeln** (siehe `fernverkehr-demo`), **mehrere Depots und Fahrzeugtypen**.
+- **Mengenwahl je Besuch** (ein Standardelement vieler IRP-Regeln; hier füllt jeder Besuch den Tank, soweit der Wagen reicht), **Zeitfenster und Fahrerregeln** (siehe `fernverkehr-demo`), **mehrere Depots und Fahrzeugtypen**.
 - **Korrelation im Verbrauch, Wochenmuster, Backlogging** statt verlorener Fehlmenge, Lieferzeit größer als null.
 - **Ein Optimum für die stochastische Basis** und eine Kalibrierung an echten Tankdaten.
 - Ein größeres Regelgitter oder eine gelernte Mitnahmeregel.

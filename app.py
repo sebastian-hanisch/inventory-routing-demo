@@ -115,9 +115,9 @@ with st.sidebar:
     early = st.select_slider("Früher liefern (Tage)", options=list(C.EARLY_OPTIONS), key="early_slider", format_func=lambda v: f"{v} Tage",
                              help="Gegenprobe E(L): die Meldegrenze wird um L Tage angehoben, ohne auf die Tour zu schauen. Wirkt immer: es werden alle drei Regeln gerechnet.")
     st.markdown("**Die gezeigte Instanz**")
-    seed = st.number_input("Seed", *bounds("seed_input"), key="seed_input", step=1,
-                           help="Nummer der gezeigten Instanz. Die Kennzahlen der Messreihe stehen auf den Seeds 0 bis 199; die Beispielszenarien zeigen Instanzen außerhalb (200 bis 299).")
-    st.button("🎲 Neue Instanz", width="stretch", on_click=randomize_seed, help="Würfelt einen neuen Seed.")
+    seed = st.number_input("Zufalls-Seed", *bounds("seed_input"), key="seed_input", step=1,
+                           help="Nummer der gezeigten Instanz. Die Kennzahlen der Messreihe stehen auf den Zufalls-Seeds 0 bis 199; die Beispielszenarien zeigen Instanzen außerhalb (200 bis 299).")
+    st.button("🎲 Neue Instanz", width="stretch", on_click=randomize_seed, help="Würfelt einen neuen Zufalls-Seed.")
 
 sync_query_params({key: st.session_state[key] for key in SCENARIO_KEYS})
 customers, capacity, fleet, penalty, horizon, early, seed = (int(x) for x in (customers, capacity, fleet, penalty, horizon, early, seed))
@@ -132,7 +132,7 @@ live = _live(customers, capacity, fleet, sigma, penalty, horizon, gamma, early, 
 # Hauptansicht (Kernabschnitt ①, live: eine Instanz)
 # ---------------------------------------------------------------------------------------------------
 st.markdown("## 🛢️ Wie viel spart es, mehr Kunden auf eine Tour mitzunehmen?")
-st.caption(f"Live-Instanz (eine Instanz, {live['days']} Tage): Seed {live['seed']}, {live['N']} Kunden, Wagen {capacity}, höchstens {fleet} Tour{'en' if fleet > 1 else ''} je Tag, Verbrauchsschwankung "
+st.caption(f"Live-Instanz (eine Instanz, {live['days']} Tage): Zufalls-Seed {live['seed']}, {live['N']} Kunden, Wagen {capacity}, höchstens {fleet} Tour{'en' if fleet > 1 else ''} je Tag, Verbrauchsschwankung "
            f"{F.fmt_level(sigma)}, Strafe {penalty} je Einheit. Alle drei Regeln laufen bei jeder Einstellung neu (jede in der Regel unter 0,05 s, je Einstellung zwischengespeichert). "
            "Eine einzelne Instanz – die vorgerechnete Messreihe unten belegt die Aussage.")
 
@@ -254,8 +254,8 @@ with o1:
     st.plotly_chart(V.oracle_figure({150: _SUM150, 250: _SUM250}), width="stretch", key="core_oracle")
 with o2:
     st.dataframe(UI.oracle_frame({150: _SUM150, 250: _SUM250}), width="stretch", hide_index=True)
-st.caption(f"7 Kunden, 6 Tage, eine Tour je Tag, deterministischer Verbrauch, {_SUM150['n']} Instanzen je Wagen, alle bewiesen optimal (0 bis 2 s je Instanz). Die beste einfache Regel schließt etwa die **Hälfte** des "
-           f"möglichen Vorteils ({F.fmt_share(_SUM150['closed_P3'])} bzw. {F.fmt_share(_SUM250['closed_P3'])} der reaktiven Lücke); die andere Hälfte liegt im Wissen über die kommenden Tage. "
+st.caption(f"7 Kunden, 6 Tage, eine Tour je Tag, deterministischer Verbrauch, {_SUM150['n']} Instanzen je Wagen, alle bewiesen optimal (0 bis 2 s je Instanz). Die Standardregel P(3; 0,5) schließt etwa die **Hälfte** des "
+           f"möglichen Vorteils ({F.fmt_share(_SUM150['closed_P3'])} bzw. {F.fmt_share(_SUM250['closed_P3'])} der reaktiven Lücke); der Rest bleibt bei dieser Regel offen, das Optimum plant dagegen alle Tage zugleich. "
            "**Für die stochastische Basis (20 Kunden, 120 Tage) gibt es kein Optimum**, es ist nicht gerechnet; die Kleininstanz gibt nur die Größenordnung.")
 
 # PDF (nach der Live-Rechnung, damit der Tourenplan des gezeigten Tages drinsteht)
@@ -277,7 +277,7 @@ with st.expander("🔧 Wie wir das erreichen – Regeln im Vergleich"):
     with tabs[0]:
         st.markdown(
             "Die **Tagesansicht** ist eine Simulation von 120 Tagen: Jeden Morgen kennt die Regel den Bestand jedes Kunden und die Raten; sie wählt die Kunden der Tour(en), die Touren entstehen "
-            "per **Savings** (Clarke-Wright) mit **2-opt**, geliefert wird am selben Morgen bis zur Obergrenze des Tanks, dann verbraucht jeder Kunde (Gamma-verteilt, für alle Regeln derselbe Strom). "
+            "per **Savings** (Clarke-Wright) mit **2-opt**, geliefert wird am selben Morgen bis zur Obergrenze des Tanks (soweit der Wagen reicht), dann verbraucht jeder Kunde (Gamma-verteilt, für alle Regeln derselbe Strom). "
             "**Reaktiv** nimmt nur Fällige, **Bündeln** dazu Kunden mit kleiner Restreichweite auf den vorhandenen Touren, **früher liefern** hebt nur die Meldegrenze an. Unten die Tabelle aller Tage."
         )
         st.dataframe(UI.day_frame(live), width="stretch", hide_index=True, height=UI.CHART_TABLE_HEIGHT)
@@ -297,7 +297,7 @@ with st.expander("🔧 Wie wir das erreichen – Regeln im Vergleich"):
         st.info("Für die stochastische Basis (20 Kunden, 120 Tage, Verbrauchsschwankung) gibt es **kein Optimum**: das Modell ist zu groß für den exakten Löser und der künftige Verbrauch ist nicht bekannt. "
                 "Die Zahlen des Abschnitts „7 · Exakter Maßstab“ und dieser Kleininstanz sind nur die Größenordnung der Lücke.")
         wagon = st.radio("Wagen der Kleininstanz", [150, 250], horizontal=True, key="oracle_wagon", help="Wagenkapazität der Kleininstanz (die Messreihe hat je 30 Instanzen für beide Wagen).")
-        oseed = st.number_input("Seed der Kleininstanz", 0, 299, key="oracle_seed", step=1, help="Nummer der Kleininstanz (die vorgerechneten 30 Instanzen je Wagen sind die Seeds 0 bis 29).")
+        oseed = st.number_input("Zufalls-Seed der Kleininstanz", 0, 299, key="oracle_seed", step=1, help="Nummer der Kleininstanz (die vorgerechneten 30 Instanzen je Wagen sind die Zufalls-Seeds 0 bis 29).")
         st.caption(f"Zeitlimit {F.fmt_num(ORACLE_TIME_LIMIT, 0)} s, Pause {F.fmt_num(ORACLE_COOLDOWN, 0)} s zwischen zwei Aufrufen; die Instanzen sind auf {OR.MAX_CUSTOMERS} Kunden und {OR.MAX_DAYS} Tage begrenzt. "
                    f"Verglichen wird mit den Regeln, wie sie oben eingestellt sind: {UI.rule_label('P', horizon, gamma, early)} und {UI.rule_label('E', horizon, gamma, early)}.")
         okey = (int(wagon), int(oseed), horizon, gamma, early)
@@ -317,7 +317,7 @@ with st.expander("🔧 Wie wir das erreichen – Regeln im Vergleich"):
         if stored is not None and stored["key"] != okey:
             st.info("Die Einstellungen haben sich seit dem letzten Aufruf geändert: bitte den Knopf erneut drücken, um das Optimum dazu zu berechnen.")
         elif stored is not None and stored["result"] is None:
-            st.warning("Diese Kleininstanz ist unzulässig (der Tagesbedarf ist mit einer Tour je Tag nicht deckbar): es gibt keinen Plan ohne Fehlmenge. Anderen Seed wählen.")
+            st.warning("Diese Kleininstanz ist unzulässig (der Tagesbedarf ist mit einer Tour je Tag nicht deckbar): es gibt keinen Plan ohne Fehlmenge. Anderen Zufalls-Seed wählen.")
         elif stored is not None:
             res = stored["result"]
             cmp_ = res["compare"]
@@ -336,7 +336,7 @@ with st.expander("🔧 Wie wir das erreichen – Regeln im Vergleich"):
             st.markdown("**Plan des Optimums** (je Tag die Tour: Kunde und Liefermenge):")
             st.dataframe(UI.small_plan_frame(cmp_["optimum"]["plans"]), width="stretch", hide_index=True)
             st.caption("Der Zielwert des Optimums ist eindeutig; bei Gleichstand kann CP-SAT einen anderen, gleich guten Plan liefern. Das Optimum erlaubt keine Fehlmenge; reaktiv und die Regeln sind mit Strafe bewertet.")
-        st.markdown("**Vorgerechnet: die 30 Kleininstanzen je Wagen** (bewiesen optimal, Seeds 0 bis 29)")
+        st.markdown("**Vorgerechnet: die 30 Kleininstanzen je Wagen** (bewiesen optimal, Zufalls-Seeds 0 bis 29)")
         st.dataframe(UI.oracle_instances_frame(DATA, int(wagon)), width="stretch", hide_index=True, height=UI.CHART_TABLE_HEIGHT)
     with tabs[3]:
         st.markdown("Weitere vorgerechnete Auswertungen der Messreihe (200 Instanzen je Zelle, 27 Zellen).")
@@ -361,7 +361,7 @@ with st.expander("Wie funktioniert diese Demo?"):
         f"""
 **Instanz.** {C.BASE_CFG['N']} Kunden gleichverteilt in 100 × 100, das Depot in der Mitte, Euklid-Distanz, Kosten = Strecke. Verbrauchsrate μ je Tag zwischen 6 und 14, Tank C = μ · (8 bis 14 Tage), Anfangsbestand
 25 bis 100 % des Tanks. Der Tagesverbrauch ist Gamma-verteilt mit Mittel μ und Variationskoeffizient σ (σ = 0: deterministisch), für alle Regeln **derselbe** Strom. **Flotte und Lieferung:** Wagenkapazität Q, bis zu
-F Touren je Tag, Lieferung am selben Morgen, der Tank wird bis zur Obergrenze gefüllt (Menge = min(C − Bestand; Q)), jeder Kunde höchstens einmal je Tag; reichen die Touren nicht, wird der am wenigsten dringende Kunde
+F Touren je Tag, Lieferung am selben Morgen, der Tank wird bis zur Obergrenze gefüllt, soweit der Wagen reicht (Menge = min(C − Bestand; Q)), jeder Kunde höchstens einmal je Tag; reichen die Touren nicht, wird der am wenigsten dringende Kunde
 zurückgestellt. Fehlmenge geht verloren (Strafe je Einheit, kein Backlogging).
 
 **Zielgröße.** J = Fahrstrecke + Strafe · Fehlmenge − τ · (Endbestand − Anfangsbestand) über 120 Tage; τ = Fahrkosten je gelieferter Einheit der reaktiven Regel (bewertet den Restbestand, damit Vollfüllen am Ende nicht bevorzugt wird).
@@ -380,8 +380,8 @@ jeder Besuch ist kleiner als eine Wagenladung, und wer mitgenommen wird, spart e
 
 **Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt):
 
-- **Stark stilisiert** – ein Depot, Euklid, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank voll, bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen. Parameter **erfunden, nicht kalibriert**; der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
-- **Die Regel ist einfach und selbst gewählt.** Der Standardwert P(3; 0,5) wurde nach einer Erkundung auf den Seeds 0 bis 59 gewählt, die im Sweep enthalten sind (die „beste Zelle“ ist kreuzvalidiert); auf den frischen Seeds 200 bis 299 bestätigt sich der Basisgewinn (siehe README). Das größere Gitter könnte mehr bringen.
+- **Stark stilisiert** – ein Depot, Euklid, ein Fahrzeugtyp, keine Zeitfenster oder Fahrerregeln, Lieferung am selben Tag, verlorene Fehlmenge (Lost Sales) ohne Backlogging, jeder Besuch füllt den Tank, soweit der Wagen reicht (keine Mengenwahl), bekannte Raten und beobachteter Bestand, Verbrauch unabhängig zwischen Kunden und Tagen. Parameter **erfunden, nicht kalibriert**; der Basisfall Q/q ≈ 3 ist praxisnah für Tankwagen, aber nicht belegt.
+- **Die Regel ist einfach und selbst gewählt.** Der Standardwert P(3; 0,5) wurde nach einer Erkundung auf den Zufalls-Seeds 0 bis 59 gewählt, die im Sweep enthalten sind (die „beste Zelle“ ist kreuzvalidiert); auf den frischen Zufalls-Seeds 200 bis 299 bestätigt sich der Basisgewinn (siehe README). Das größere Gitter könnte mehr bringen.
 - **Die Tourgüte** von Savings + 2-opt ist nur bis 6 Kunden gegen das exakte Optimum geprüft (mittlere Lücke 0,12 %); die Vergleiche zwischen den Regeln nutzen dieselben Bausteine, absolute Kosten sind nicht überzubewerten.
 - **Das Optimum** gibt es nur für die Kleininstanz (7 Kunden, 6 Tage, eine Tour je Tag, deterministisch), nicht für die stochastische Basis; die Lücke der Regel zum Optimum (12 bis 13 %) muss bei größeren Instanzen nicht gleich sein.
 - **Keine Garantie auf weniger Fehlmengen:** Bündeln senkt sie im Mittel, aber in {F.fmt_num(100 * _BASE['short_cmp']['more'], 1)} % der Basis-Instanzen ist sie höher.
@@ -428,8 +428,9 @@ und die Kapazität reicht, mit der Mehrstrecke $\Delta_i$ der billigsten Einfüg
 **Gewinn und Meldung.** $g = 100 \cdot (J_R - J_\pi) / J_R$ in Prozent der reaktiven Kosten; in der Messreihe Mittel der gepaarten Differenz über $N = 200$ Instanzen mit Standardfehler $\text{SE} = s/\sqrt{N}$. Ein Vorzeichen gilt als belastbar, wenn
 $|\bar g| > 2\,\text{SE}$. Meldung: „lohnt“ für $\bar g \ge 5\,\%$ und $\bar g > 2\,\text{SE}$, „teurer“ für $\bar g < -2\,\text{SE}$, sonst „bringt wenig“.
 
-**Exakter Maßstab (Kleininstanz).** Binäre Bogenvariablen $x^t_{ij}$ (ein Kreis durch das Depot je Tag mit optionalen Kunden), ganzzahlige Mengen $q^t_i$ und Bestände $I^t_i \ge 0$:
+**Exakter Maßstab (Kleininstanz).** Binäre Bogenvariablen $x^t_{ij}$ (ein Kreis durch das Depot je Tag mit optionalen Kunden), ganzzahlige Mengen $q^t_i$ und Bestände $I^t_i \ge 0$, $I^0_i$ der Anfangsbestand, $\tau = 0{,}6$:
 $$\min\; \sum_{t,i,j} d_{ij}\, x^t_{ij} - \tau \sum_i I^T_i,\qquad I^t_i = I^{t-1}_i + q^t_i - \mu_i,\quad I^{t-1}_i + q^t_i \le C_i,\quad \sum_i q^t_i \le Q.$$
+Dazu gilt $q^t_i = 0$, wenn Kunde $i$ am Tag $t$ nicht auf der Tour liegt. Die Konstante $\tau \sum_i I^0_i$ lässt der Löser weg (sie ändert den besten Plan nicht); die Kosten und Lücken der Anzeige rechnen mit ihr, also mit $J$ wie oben.
 
 Implementiert in `irp_model.py` (Instanz), `irp_routing.py` (Savings, 2-opt, Einfügung), `irp_policy.py` (Regeln, Simulation), `irp_oracle.py` (CP-SAT, nur Kleininstanz), `irp_live.py` (Live-Instanz) und `irp_results.py` (Messreihe, Urteil).
         """
